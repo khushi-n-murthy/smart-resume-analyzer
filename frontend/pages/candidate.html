@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Optimizer - For Job Seekers</title>
+  <meta name="description" content="Scan your resume against any job description, check ATS compatibility, identify skill gaps, and get AI recommendations.">
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="../css/main.css">
+  <!-- Tailwind configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#1e3a5f',
+              accent: '#2e86ab',
+              success: '#22c55e',
+              danger: '#ef4444',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen flex flex-col font-sans transition-colors duration-300 bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center">
+          <a href="../index.html" class="flex items-center space-x-2 group">
+            <svg class="h-8 w-8 text-sky-600 dark:text-sky-400 transform group-hover:rotate-12 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span class="font-bold text-xl tracking-tight bg-gradient-to-r from-sky-600 to-indigo-600 dark:from-sky-400 dark:to-indigo-400 bg-clip-text text-transparent">ResumeAI</span>
+          </a>
+        </div>
+        <div class="flex space-x-4 sm:space-x-8">
+          <a href="candidate.html" class="text-sm sm:text-base font-semibold text-sky-600 dark:text-sky-400 border-b-2 border-sky-600 dark:border-sky-400 py-2 px-1">For Job Seekers</a>
+          <a href="recruiter.html" class="text-sm sm:text-base font-semibold hover:text-sky-600 dark:hover:text-sky-400 transition-colors py-2 px-1">For Recruiters</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Optimize Your Resume</h1>
+      <p class="mt-2 text-slate-600 dark:text-slate-400">Match your resume against a job description to inspect compatibility and missing skills.</p>
+    </div>
+
+    <!-- Upload and Input Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+      <!-- Resume Upload Card -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
+        <div>
+          <label class="block text-lg font-bold text-slate-800 dark:text-slate-200 mb-4">Upload Resume</label>
+          <!-- Drag and drop zone -->
+          <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-sky-500 dark:hover:border-sky-400 rounded-xl p-8 text-center cursor-pointer transition-all duration-300 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col items-center justify-center min-h-[220px]">
+            <svg class="h-12 w-12 text-slate-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Drag and drop your resume here</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Accepts PDF or DOCX (Max 10MB)</p>
+            <button type="button" id="browseBtn" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-lg transition-colors">
+              Browse Files
+            </button>
+            <input type="file" id="resumeFile" accept=".pdf,.docx" class="hidden">
+          </div>
+          <!-- Selection feedback -->
+          <div id="fileFeedback" class="hidden mt-4 items-center space-x-2 text-sm text-sky-600 dark:text-sky-400 font-medium">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="selectedFileName">No file chosen</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job Description Card -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 p-6 sm:p-8 shadow-sm flex flex-col justify-between">
+        <div class="flex-grow flex flex-col">
+          <label for="jobDescription" class="block text-lg font-bold text-slate-800 dark:text-slate-200 mb-4">Job Description</label>
+          <textarea id="jobDescription" placeholder="Paste the target job description here..." class="w-full flex-grow min-h-[220px] p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 outline-none resize-y text-sm transition-all dark:text-white" required></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="flex justify-center mb-12">
+      <button id="analyzeBtn" class="w-full sm:w-auto px-10 py-4 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-lg shadow-sky-500/20 hover:shadow-sky-500/30 transition-all duration-300 transform hover:-translate-y-0.5 text-center flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
+        <span>Analyze Resume</span>
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loader" class="hidden flex-col items-center justify-center py-16">
+      <div class="animate-spin rounded-full h-12 w-12 border-4 border-slate-300 border-t-sky-600 mb-4"></div>
+      <p class="text-slate-600 dark:text-slate-400 font-medium">Evaluating keywords and comparing structure...</p>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results" class="hidden space-y-8 animate-fade-in">
+      <h2 class="text-2xl font-bold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3">Analysis Results</h2>
+
+      <!-- Grid of Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- ATS Score Card -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex flex-col items-center justify-center">
+          <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-6">ATS Match Score</h3>
+          <!-- Custom Conic-Gradient Ring -->
+          <div id="scoreRing" class="score-ring relative" style="--pct: 0deg;">
+            <div class="absolute inset-2 bg-white dark:bg-slate-800 rounded-full flex flex-col items-center justify-center shadow-inner">
+              <span id="atsScore" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">Match %</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-6 text-center">Score dynamically calculated relative to JD keywords.</p>
+        </div>
+
+        <!-- Matched Keywords -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex flex-col">
+          <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
+            <span>Matched Keywords</span>
+          </h3>
+          <div id="matchedKeywords" class="flex flex-wrap gap-2 overflow-y-auto max-h-[160px] flex-grow pr-1">
+            <!-- Badges rendered via JS -->
+            <p class="text-sm text-slate-500 dark:text-slate-400 italic">None identified</p>
+          </div>
+        </div>
+
+        <!-- Missing Keywords -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm flex flex-col">
+          <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 bg-rose-500 rounded-full"></span>
+            <span>Missing Keywords</span>
+          </h3>
+          <div id="missingKeywords" class="flex flex-wrap gap-2 overflow-y-auto max-h-[160px] flex-grow pr-1">
+            <!-- Badges rendered via JS -->
+            <p class="text-sm text-slate-500 dark:text-slate-400 italic">None identified</p>
+          </div>
+        </div>
+
+        <!-- Cover Letter Card -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm md:col-span-2 lg:col-span-3 flex flex-col">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200">Generated AI Cover Letter</h3>
+            <button id="copyCoverLetterBtn" class="flex items-center space-x-1.5 px-3.5 py-1.5 bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 text-xs font-bold rounded-lg border border-sky-100 dark:border-sky-900/50 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition-colors">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-5 4h5m-5 4h5m-2 4h2" />
+              </svg>
+              <span>Copy to Clipboard</span>
+            </button>
+          </div>
+          <textarea id="coverLetterTextarea" readonly class="w-full min-h-[180px] p-4 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none font-mono text-sm leading-relaxed dark:text-slate-300 resize-y"></textarea>
+        </div>
+
+        <!-- Career Roadmap Card -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm lg:col-span-1 flex flex-col">
+          <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4">Career Roadmap</h3>
+          <ol id="careerRoadmap" class="space-y-3 list-decimal list-inside text-sm text-slate-600 dark:text-slate-400 flex-grow">
+            <!-- Roadmap items rendered via JS -->
+          </ol>
+        </div>
+
+        <!-- Optimization Suggestions -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm lg:col-span-1 flex flex-col">
+          <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4">Optimization Suggestions</h3>
+          <ul id="optimizerSuggestions" class="space-y-3 list-decimal list-inside text-sm text-slate-600 dark:text-slate-400 flex-grow">
+            <!-- Suggestions rendered via JS -->
+          </ul>
+        </div>
+
+        <!-- Skill Gap Chart Card -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm lg:col-span-1 flex flex-col justify-between">
+          <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4">Skill Gap Analysis</h3>
+          <div class="relative w-full h-[180px] sm:h-[200px] flex items-center justify-center">
+            <canvas id="skillGapChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center space-x-2 text-slate-500">
+        <svg class="h-6 w-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span class="font-bold text-slate-700 dark:text-slate-300">ResumeAI</span>
+      </div>
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        &copy; <span id="currentYear"></span> ResumeAI Team. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+  </script>
+  <!-- Load Main script as Module -->
+  <script type="module" src="../js/candidate/upload.js"></script>
+</body>
+</html>
