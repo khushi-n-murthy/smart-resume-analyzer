@@ -1,0 +1,267 @@
+import { ENDPOINTS, apiPost } from '../api/apiClient.js';
+
+const MOCK_RANK = {
+  success: true,
+  ranked_candidates: [
+    { rank: 1, name: 'Alice', score: 91, email: 'alice@mail.com', file: 'alice_cv.pdf' },
+    { rank: 2, name: 'Bob', score: 74, email: 'bob@mail.com', file: 'bob_cv.pdf' }
+  ],
+  total_processed: 2,
+  chart_data: { labels: ['Alice', 'Bob'], scores: [91, 74] }
+};
+
+const USE_MOCK = false; // set true for offline testing
+
+// Elements
+let dropZone, resumeFilesInput, filesFeedback, filesCountText, filesList, browseBtn;
+let jobDescriptionInput, rankBtn, loader, resultsSection, rankingTableBody;
+
+let candidateChart = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Initialize elements
+  dropZone = document.getElementById('dropZone');
+  resumeFilesInput = document.getElementById('resumeFiles');
+  filesFeedback = document.getElementById('filesFeedback');
+  filesCountText = document.getElementById('filesCountText');
+  filesList = document.getElementById('filesList');
+  browseBtn = document.getElementById('browseBtn');
+  jobDescriptionInput = document.getElementById('jobDescription');
+  rankBtn = document.getElementById('rankBtn');
+  loader = document.getElementById('loader');
+  resultsSection = document.getElementById('results');
+  rankingTableBody = document.getElementById('rankingTableBody');
+
+  // Wires events
+  if (browseBtn && resumeFilesInput) {
+    browseBtn.addEventListener('click', () => resumeFilesInput.click());
+  }
+
+  if (resumeFilesInput) {
+    resumeFilesInput.addEventListener('change', handleFilesSelect);
+  }
+
+  // Setup drag & drop
+  if (dropZone) {
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropZone.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, unhighlight, false);
+    });
+
+    dropZone.addEventListener('drop', handleDrop, false);
+    dropZone.addEventListener('click', (e) => {
+      if (e.target !== browseBtn) {
+        resumeFilesInput.click();
+      }
+    });
+  }
+
+  if (rankBtn) {
+    rankBtn.addEventListener('click', rankCandidates);
+  }
+});
+
+// Drag and drop helpers
+function highlight(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  dropZone.classList.add('border-sky-500', 'bg-sky-50/20', 'dark:bg-sky-900/10');
+}
+
+function unhighlight(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  dropZone.classList.remove('border-sky-500', 'bg-sky-50/20', 'dark:bg-sky-900/10');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const dt = e.dataTransfer;
+  const files = dt.files;
+  if (files.length) {
+    resumeFilesInput.files = files;
+    updateFilesFeedback(files);
+  }
+}
+
+function handleFilesSelect(e) {
+  if (e.target.files.length) {
+    updateFilesFeedback(e.target.files);
+  }
+}
+
+function updateFilesFeedback(files) {
+  if (!filesFeedback || !filesCountText || !filesList) return;
+
+  filesCountText.textContent = `${files.length} file(s) selected`;
+  filesList.innerHTML = '';
+
+  for (let i = 0; i < Math.min(files.length, 50); i++) {
+    const li = document.createElement('li');
+    li.textContent = `${files[i].name} (${(files[i].size / 1024).toFixed(1)} KB)`;
+    filesList.appendChild(li);
+  }
+
+  if (files.length > 50) {
+    const li = document.createElement('li');
+    li.className = 'text-rose-500 font-bold';
+    li.textContent = `... and ${files.length - 50} more (maximum 50 files allowed)`;
+    filesList.appendChild(li);
+  }
+
+  filesFeedback.classList.remove('hidden');
+  filesFeedback.classList.add('flex');
+}
+
+// Logic implementations
+export async function rankCandidates() {
+  const files = resumeFilesInput.files;
+  const jdText = jobDescriptionInput.value.trim();
+
+  // Validation
+  if (!files || files.length === 0) {
+    alert('Please upload at least one candidate resume.');
+    return;
+  }
+  if (!jdText) {
+    alert('Please enter the job description for ranking.');
+    return;
+  }
+
+  showLoading(true);
+
+  try {
+    let data;
+    if (USE_MOCK) {
+      // Simulate API latency
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      data = MOCK_RANK;
+    } else {
+      const formData = new FormData();
+      // Append files as 'resumes' to FormData
+      for (let i = 0; i < files.length; i++) {
+        formData.append('resumes', files[i]);
+      }
+      formData.append('job_description', jdText);
+      
+      data = await apiPost(ENDPOINTS.rank, formData);
+    }
+
+    renderRankingTable(data.ranked_candidates);
+    renderCandidateChart(data.chart_data);
+  } catch (error) {
+    alert(error.message || 'An error occurred while ranking candidates.');
+  } finally {
+    showLoading(false);
+  }
+}
+
+export function renderRankingTable(candidates) {
+  if (!rankingTableBody || !resultsSection) return;
+
+  // Clear previous rows
+  rankingTableBody.innerHTML = '';
+
+  if (candidates && candidates.length) {
+    candidates.forEach(candidate => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-100/50 dark:hover:bg-slate-800/40 transition-colors';
+      tr.innerHTML = `
+        <td class="py-4 px-4 font-extrabold text-slate-900 dark:text-white">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-xs">
+            #${candidate.rank}
+          </span>
+        </td>
+        <td class="py-4 px-4 font-bold text-slate-800 dark:text-slate-200">
+          ${candidate.name}
+        </td>
+        <td class="py-4 px-4 text-slate-500 dark:text-slate-400">
+          ${candidate.email || 'N/A'}
+        </td>
+        <td class="py-4 px-4 text-right font-extrabold text-sky-600 dark:text-sky-400">
+          ${candidate.score}%
+        </td>
+      `;
+      rankingTableBody.appendChild(tr);
+    });
+  } else {
+    rankingTableBody.innerHTML = `
+      <tr>
+        <td colspan="4" class="py-8 text-center text-slate-500 italic">No candidates parsed successfully.</td>
+      </tr>
+    `;
+  }
+
+  // Remove hidden from results
+  resultsSection.classList.remove('hidden');
+}
+
+export function renderCandidateChart(chartData) {
+  const canvas = document.getElementById('candidateScoreChart');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  if (candidateChart) {
+    candidateChart.destroy();
+  }
+
+  candidateChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: chartData.labels,
+      datasets: [
+        {
+          label: 'Match Score (%)',
+          data: chartData.scores,
+          backgroundColor: '#2e86ab',
+          borderWidth: 0,
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          ticks: {
+            stepSize: 20
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
+
+function showLoading(show) {
+  if (loader) {
+    if (show) {
+      loader.classList.remove('hidden');
+      loader.classList.add('flex');
+    } else {
+      loader.classList.add('hidden');
+      loader.classList.remove('flex');
+    }
+  }
+  if (rankBtn) {
+    rankBtn.disabled = show;
+  }
+  if (show && resultsSection) {
+    resultsSection.classList.add('hidden');
+  }
+  // Scroll to loader when loading starts
+  if (show && loader) {
+    loader.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}

@@ -1,0 +1,17 @@
+:root {
+  --primary: #1e3a5f;
+  --accent: #2e86ab;
+  --success: #22c55e;
+  --danger: #ef4444;
+}
+
+.score-ring {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--pct), #e5e7eb 0deg);
+  display: flex; align-items: center; justify-content: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  body { background: #0f172a; color: #f1f5f9; }
+}
