@@ -1,26 +1,9 @@
-# backend/core/ai/cover_letter_gen.py
-"""
-AI-powered cover letter generator.
-
-Builds a structured prompt from parsed resume data + job description,
-calls Gemini via gemini_client.call_gemini(), and returns a polished,
-ready-to-send cover letter string.
-
-Design decisions:
-  - The prompt includes candidate name, skills, experience, and education
-    so the letter is personalised — not generic.
-  - Missing fields (e.g. no name extracted) are handled gracefully with
-    sensible defaults rather than leaving blank placeholders.
-  - generate_cover_letter()      → full, detailed letter  (candidate flow)
-  - generate_cover_letter_brief() → shorter version        (quick preview / bulk)
-"""
-
 import logging
 from core.ai.grok_client import call_gemini
 
 logger = logging.getLogger(__name__)
 
-# ─── Prompt Templates ─────────────────────────────────────────────────────────
+# Prompt Templates
 
 _COVER_LETTER_PROMPT = """
 You are a professional career coach and expert cover letter writer.
@@ -69,7 +52,7 @@ Output only the letter text.
 """.strip()
 
 
-# ─── Helper ───────────────────────────────────────────────────────────────────
+# Helper 
 
 def _format_list(items: list, limit: int = 10) -> str:
     """Convert a list to a comma-separated string, capped at `limit` items."""
@@ -83,7 +66,7 @@ def _safe_field(value, default: str = "Not specified") -> str:
     return str(value).strip() if value else default
 
 
-# ─── Public API ───────────────────────────────────────────────────────────────
+# Public API 
 
 def generate_cover_letter(parsed_resume, job_description: str) -> str:
     """

@@ -1,9 +1,3 @@
-# backend/core/nlp/preprocessor.py
-"""
-Text preprocessing pipeline for resume and job description text.
-Handles cleaning, tokenization, stopword removal, and lemmatization.
-"""
-
 import re
 import token
 

@@ -1,0 +1,68 @@
+[data-theme="dark"],
+.theme-dark {
+  --bg-page:        #0f172a;
+  --bg-card:        #1e293b;
+  --bg-sidebar:     #1e293b;
+  --bg-header:      #1e293b;
+  --bg-input:       #0f172a;
+  --bg-hover:       #263348;
+  --bg-selected:    #1e3a5f;
+
+  --border:         #334155;
+  --border-focus:   #3b82f6;
+  --border-subtle:  #1e293b;
+
+  --text-primary:   #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted:     #64748b;
+  --text-inverse:   #0f172a;
+  --text-link:      #60a5fa;
+
+  --primary:        #3b82f6;
+  --primary-hover:  #2563eb;
+  --primary-light:  #1e3a5f;
+  --accent:         #60a5fa;
+  --accent-hover:   #3b82f6;
+
+  --success:        #4ade80;
+  --success-bg:     #14532d;
+  --success-border: #166534;
+  --danger:         #f87171;
+  --danger-bg:      #7f1d1d;
+  --danger-border:  #991b1b;
+  --warning:        #fbbf24;
+  --warning-bg:     #78350f;
+  --warning-border: #92400e;
+
+  --shadow-xs:   0 1px 2px 0 rgba(0,0,0,0.4);
+  --shadow-sm:   0 1px 3px 0 rgba(0,0,0,0.4), 0 1px 2px -1px rgba(0,0,0,0.3);
+  --shadow-md:   0 4px 6px -1px rgba(0,0,0,0.4), 0 2px 4px -2px rgba(0,0,0,0.3);
+  --shadow-lg:   0 10px 15px -3px rgba(0,0,0,0.4), 0 4px 6px -4px rgba(0,0,0,0.3);
+  --shadow-xl:   0 20px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.4);
+}
+
+/* Dark body base (only applied when data-theme="dark") */
+[data-theme="dark"] body,
+.theme-dark body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* Dark input borders */
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select,
+.theme-dark input,
+.theme-dark textarea,
+.theme-dark select {
+  background-color: var(--bg-input);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder,
+.theme-dark input::placeholder,
+.theme-dark textarea::placeholder {
+  color: var(--text-muted);
+}

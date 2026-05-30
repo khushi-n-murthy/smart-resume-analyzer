@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeAI – Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f0f4f8;
+      --surface:   #ffffff;
+      --border:    #e2e8f0;
+      --text-dark: #1a202c;
+      --text-mid:  #4a5568;
+      --text-soft: #94a3b8;
+      --accent:    #2563eb;
+      --accent-h:  #1d4ed8;
+      --danger:    #e53e3e;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 24px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
+      --radius:    14px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      background: var(--accent);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.07);
+      top: -120px; left: -100px;
+    }
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      width: 360px; height: 360px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.05);
+      bottom: -80px; right: -60px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: -.2px;
+      position: relative; z-index: 1;
+    }
+    .brand-mark svg { opacity: .95; }
+
+    .left-content {
+      position: relative; z-index: 1;
+    }
+    .left-content h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+    .left-content p {
+      color: rgba(255,255,255,.75);
+      font-size: .97rem;
+      line-height: 1.7;
+      max-width: 340px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 32px;
+      position: relative; z-index: 1;
+    }
+    .stat { color: #fff; }
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -.5px;
+    }
+    .stat-label {
+      font-size: .78rem;
+      color: rgba(255,255,255,.6);
+      margin-top: 2px;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      padding: 44px 44px 40px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .card-header { margin-bottom: 32px; }
+    .card-header h2 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      letter-spacing: -.4px;
+      margin-bottom: 6px;
+    }
+    .card-header p {
+      font-size: .88rem;
+      color: var(--text-soft);
+    }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--text-mid);
+      margin-bottom: 7px;
+      letter-spacing: .1px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: .93rem;
+      color: var(--text-dark);
+      background: #fafbfd;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .field input::placeholder { color: var(--text-soft); }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+      background: #fff;
+    }
+    .field input.error-input { border-color: var(--danger); }
+
+    .error-msg {
+      display: none;
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      border-radius: 8px;
+      color: var(--danger);
+      font-size: .84rem;
+      align-items: center;
+      gap: 8px;
+    }
+    .error-msg.show { display: flex; }
+
+    .btn-signin {
+      width: 100%;
+      margin-top: 24px;
+      padding: 13px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: .1px;
+      transition: background .18s, transform .12s, box-shadow .18s;
+      box-shadow: 0 2px 8px rgba(37,99,235,.25);
+    }
+    .btn-signin:hover {
+      background: var(--accent-h);
+      box-shadow: 0 4px 14px rgba(37,99,235,.35);
+    }
+    .btn-signin:active { transform: scale(.985); }
+    .btn-signin:disabled { opacity: .65; cursor: not-allowed; }
+
+    /* ── LOADING SPINNER ── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── FOOTER ── */
+    .card-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: .8rem;
+      color: var(--text-soft);
+    }
+
+    /* ── FADE IN ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card { animation: fadeUp .45s ease both; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      body { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+      .right-panel { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="brand-mark">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="3" width="18" height="18" rx="4" stroke="white" stroke-width="2"/>
+        <path d="M7 8h10M7 12h7M7 16h5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      ResumeAI
+    </div>
+
+    <div class="left-content">
+      <h1>Land your dream job, faster.</h1>
+      <p>Match your resume against any job description in seconds. Get AI-powered feedback on skills, keywords, and compatibility — all in one place.</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num">94%</div>
+        <div class="stat-label">Match accuracy</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">2× </div>
+        <div class="stat-label">More callbacks</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">30s</div>
+        <div class="stat-label">Avg. analysis time</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2>Welcome back</h2>
+        <p>Sign in to your ResumeAI account</p>
+      </div>
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter your username" autocomplete="username"/>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password"/>
+      </div>
+
+      <div class="error-msg" id="errorMsg">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Incorrect username or password. Please try again.
+      </div>
+
+      <button class="btn-signin" id="signinBtn" onclick="handleLogin()">Sign In</button>
+
+      <div class="card-footer">
+        © 2026 ResumeAI Team. All rights reserved.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Hardcoded credentials for demo
+    const VALID_USER = "Khushi";
+    const VALID_PASS = "12345";
+
+    function handleLogin() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const errorMsg = document.getElementById("errorMsg");
+      const btn      = document.getElementById("signinBtn");
+      const uInput   = document.getElementById("username");
+      const pInput   = document.getElementById("password");
+
+      // Reset error state
+      errorMsg.classList.remove("show");
+      uInput.classList.remove("error-input");
+      pInput.classList.remove("error-input");
+
+      if (username === VALID_USER && password === VALID_PASS) {
+        // Show loading state
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Signing in…';
+
+        // Set auth flag and redirect to main site
+        sessionStorage.setItem("resumeai_auth", "true");
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 900);
+      } else {
+        // Show error
+        errorMsg.classList.add("show");
+        uInput.classList.add("error-input");
+        pInput.classList.add("error-input");
+
+        // Shake the card subtly
+        const card = document.querySelector(".card");
+        card.style.animation = "none";
+        card.style.transform = "translateX(-6px)";
+        setTimeout(() => { card.style.transform = "translateX(6px)"; }, 80);
+        setTimeout(() => { card.style.transform = "translateX(0)";   }, 160);
+      }
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") handleLogin();
+    });
+  </script>
+</body>
+</html>

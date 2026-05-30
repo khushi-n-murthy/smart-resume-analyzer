@@ -142,17 +142,19 @@ export async function rankCandidates() {
       data = MOCK_RANK;
     } else {
       const formData = new FormData();
-      // Append files as 'resumes' to FormData
+      // Append files as 'resumes[]' to FormData
       for (let i = 0; i < files.length; i++) {
-        formData.append('resumes', files[i]);
+        formData.append('resumes[]', files[i]);
       }
       formData.append('job_description', jdText);
       
       data = await apiPost(ENDPOINTS.rank, formData);
     }
 
-    renderRankingTable(data.ranked_candidates);
-    renderCandidateChart(data.chart_data);
+    const ranked = data.ranked_candidates || data.ranked || [];
+    const chartData = data.chart_data || buildChartData(ranked);
+    renderRankingTable(ranked);
+    renderCandidateChart(chartData);
   } catch (error) {
     alert(error.message || 'An error occurred while ranking candidates.');
   } finally {
@@ -168,6 +170,9 @@ export function renderRankingTable(candidates) {
 
   if (candidates && candidates.length) {
     candidates.forEach(candidate => {
+      const displayName = candidate.name || candidate.candidate_name || candidate.filename || 'Unknown';
+      const displayScore = candidate.score ?? candidate.ats_score ?? 0;
+
       const tr = document.createElement('tr');
       tr.className = 'hover:bg-slate-100/50 dark:hover:bg-slate-800/40 transition-colors';
       tr.innerHTML = `
@@ -177,13 +182,13 @@ export function renderRankingTable(candidates) {
           </span>
         </td>
         <td class="py-4 px-4 font-bold text-slate-800 dark:text-slate-200">
-          ${candidate.name}
+          ${displayName}
         </td>
         <td class="py-4 px-4 text-slate-500 dark:text-slate-400">
           ${candidate.email || 'N/A'}
         </td>
         <td class="py-4 px-4 text-right font-extrabold text-sky-600 dark:text-sky-400">
-          ${candidate.score}%
+          ${displayScore}%
         </td>
       `;
       rankingTableBody.appendChild(tr);
@@ -200,7 +205,21 @@ export function renderRankingTable(candidates) {
   resultsSection.classList.remove('hidden');
 }
 
+function buildChartData(ranked) {
+  if (!Array.isArray(ranked)) {
+    return { labels: [], scores: [] };
+  }
+  return {
+    labels: ranked.map(candidate => candidate.name || candidate.candidate_name || candidate.filename || 'Candidate'),
+    scores: ranked.map(candidate => candidate.score ?? candidate.ats_score ?? 0),
+  };
+}
+
 export function renderCandidateChart(chartData) {
+  if (!chartData || !Array.isArray(chartData.labels) || !Array.isArray(chartData.scores)) {
+    return;
+  }
+
   const canvas = document.getElementById('candidateScoreChart');
   if (!canvas) return;
 

@@ -1,23 +1,3 @@
-# backend/core/ai/resume_optimizer.py
-"""
-AI-powered resume optimization suggestion generator.
-
-Analyses a candidate's resume text and ATS score, then produces a list of
-specific, actionable improvement suggestions via Gemini.
-
-Two public functions:
-  generate_optimizer_suggestions()       → list of 5 suggestion strings (main flow)
-  generate_optimizer_suggestions_brief() → shorter 3-item list (quick preview)
-
-Design decisions:
-  - Prompt is structured to extract SPECIFIC suggestions (not generic advice).
-  - ATS score is passed in so Gemini can calibrate severity of feedback.
-  - Missing keywords are optionally injected so suggestions include keyword
-    recommendations tailored to the actual JD gap.
-  - Returns a plain list[str] to match the API contract in Section 5.
-  - Never raises — returns a safe fallback list on any API error.
-"""
-
 import logging
 import re
 from core.ai.grok_client import call_gemini
@@ -25,7 +5,7 @@ from core.ai.grok_client import call_gemini
 logger = logging.getLogger(__name__)
 
 
-# ─── Prompt Templates ─────────────────────────────────────────────────────────
+# Prompt Templates
 
 _OPTIMIZER_PROMPT = """
 You are an expert resume coach and ATS optimization specialist with deep knowledge
@@ -70,7 +50,7 @@ Rules: Each tip is ONE sentence. Numbered 1–3. No intro or summary.
 """.strip()
 
 
-# ─── Helpers ──────────────────────────────────────────────────────────────────
+# Helpers
 
 def _parse_suggestion_list(raw_text: str, max_items: int = 5) -> list:
     """
@@ -107,7 +87,7 @@ def _format_missing_keywords(missing: list) -> str:
     return ", ".join(missing[:15])  # cap at 15 to stay within token budget
 
 
-# ─── Public API ───────────────────────────────────────────────────────────────
+# Public API 
 
 def generate_optimizer_suggestions(
     parsed_resume,

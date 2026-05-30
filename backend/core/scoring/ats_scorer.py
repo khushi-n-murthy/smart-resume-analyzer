@@ -1,19 +1,3 @@
-# backend/core/scoring/ats_scorer.py
-"""
-ATS (Applicant Tracking System) Score computation engine.
-
-Combines three weighted signals into a single 0–100 integer score:
-  Signal 1 — Cosine Similarity    (60%)  : overall semantic text alignment
-  Signal 2 — Keyword Match Rate   (25%)  : % of JD skills found in resume
-  Signal 3 — Skill Presence Bonus (15%)  : rewards resumes with broad skill sets
-
-Also produces:
-  - matched_keywords     : skills in both resume and JD
-  - missing_keywords     : skills required by JD but absent from resume
-  - skill_gap_chart_data : structured data for Chart.js bar chart in the frontend
-  - score_breakdown      : per-signal breakdown for debugging/transparency
-"""
-
 import logging
 from core.scoring.tfidf_scorer import get_tfidf_vectors
 from core.scoring.cosine_similarity import compute_cosine_similarity
@@ -22,7 +6,7 @@ from core.nlp.preprocessor import preprocess_for_tfidf
 
 logger = logging.getLogger(__name__)
 
-# ─── Scoring Weights ──────────────────────────────────────────────────────────
+# Scoring Weights 
 WEIGHT_COSINE   = 0.60   # text-level semantic similarity
 WEIGHT_KEYWORD  = 0.25   # keyword coverage of JD requirements
 WEIGHT_BONUS    = 0.15   # skill breadth bonus
@@ -45,7 +29,7 @@ def compute_ats_score(parsed_resume, job_description: str) -> dict:
           skill_gap_chart_data (dict)
           score_breakdown      (dict — for debugging)
     """
-    # ── Validate inputs ──────────────────────────────────────────────────────
+    # Validate inputs 
     resume_text = (parsed_resume.raw_text or "").strip()
     jd_text = (job_description or "").strip()
 
@@ -53,7 +37,7 @@ def compute_ats_score(parsed_resume, job_description: str) -> dict:
         logger.warning("Empty resume or JD passed to ATS scorer — returning score 0.")
         return _empty_result()
 
-    # ── Signal 1: Cosine Similarity ──────────────────────────────────────────
+    # Signal 1: Cosine Similarity 
     # Preprocess both texts for better TF-IDF quality
     resume_processed = preprocess_for_tfidf(resume_text)
     jd_processed = preprocess_for_tfidf(jd_text)
@@ -61,7 +45,7 @@ def compute_ats_score(parsed_resume, job_description: str) -> dict:
     vec1, vec2 = get_tfidf_vectors(resume_processed, jd_processed)
     cosine_score = compute_cosine_similarity(vec1, vec2)   # 0.0 – 1.0
 
-    # ── Signal 2: Keyword Match Rate ─────────────────────────────────────────
+    # Signal 2: Keyword Match Rate 
     jd_skills = extract_skills(jd_text)
     resume_skills = parsed_resume.skills or extract_skills(resume_text)
 
@@ -74,13 +58,13 @@ def compute_ats_score(parsed_resume, job_description: str) -> dict:
         missing = []
         keyword_rate = 0.5  # neutral: no JD skills to compare against
 
-    # ── Signal 3: Skill Presence Bonus ───────────────────────────────────────
+    # Signal 3: Skill Presence Bonus 
     # Rewards candidates with a broader, well-rounded skill set.
     # Bonus reaches 1.0 at SKILL_BONUS_CAP skills, then caps.
     skill_count = len(resume_skills)
     bonus = min(skill_count / SKILL_BONUS_CAP, 1.0)
 
-    # ── Weighted Combination → 0–100 ─────────────────────────────────────────
+    # Weighted Combination → 0–100 
     raw_score = (
         cosine_score  * WEIGHT_COSINE  +
         keyword_rate  * WEIGHT_KEYWORD +
@@ -90,7 +74,7 @@ def compute_ats_score(parsed_resume, job_description: str) -> dict:
     # Convert to integer, clamp to [0, 100]
     ats_score = max(0, min(100, int(round(raw_score * 100))))
 
-    # ── Score Breakdown (for debugging / transparency) ────────────────────────
+    # Score Breakdown (for debugging / transparency) 
     score_breakdown = {
         "cosine_similarity":    round(cosine_score, 4),
         "cosine_contribution":  round(cosine_score * WEIGHT_COSINE * 100, 1),
@@ -107,7 +91,7 @@ def compute_ats_score(parsed_resume, job_description: str) -> dict:
         f"Keyword rate: {keyword_rate:.3f} | Skill bonus: {bonus:.3f}"
     )
 
-    # ── Chart Data ────────────────────────────────────────────────────────────
+    # Chart Data 
     matched_set = set(matched)
     skill_gap_chart_data = {
         "labels":  jd_skills,

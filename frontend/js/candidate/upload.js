@@ -1,6 +1,8 @@
 import { ENDPOINTS, apiPost } from '../api/apiClient.js';
 import { renderSkillGapChart } from './charts.js';
 
+console.log('[ResumeAI] candidate upload script loaded');
+
 const MOCK = {
   success: true, ats_score: 78,
   matched_keywords: ['python', 'flask', 'sql'],
@@ -72,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (analyzeBtn) {
     analyzeBtn.addEventListener('click', analyzeResume);
+    console.log('[ResumeAI] analyze button attached');
   }
 
   if (copyCoverLetterBtn) {

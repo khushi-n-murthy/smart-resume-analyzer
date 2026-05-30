@@ -12,6 +12,28 @@ export function renderSkillGapChart(chartData) {
         { label: 'Missing', data: chartData.missing, backgroundColor: '#ef4444' }
       ]
     },
-    options: { responsive: true, plugins: { legend: { position: 'top' } } }
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: {
+        legend: { position: 'top' }
+      },
+      scales: {
+        x: {
+          stacked: true,
+          min: 0,
+          max: 1,
+          ticks: {
+            stepSize: 1,
+            callback: (value) => (value === 1 ? '100%' : '0%')
+          }
+        },
+        y: { stacked: true }
+      },
+      datasets: {
+        bar: { barThickness: 18, borderRadius: 6 }
+      }
+    }
   });
 }

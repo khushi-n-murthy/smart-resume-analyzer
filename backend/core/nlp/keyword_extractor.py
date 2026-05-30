@@ -1,13 +1,4 @@
-# backend/core/nlp/keyword_extractor.py
-"""
-Skill keyword extraction from resume and job description text.
-
-Uses a curated, multi-category skill dictionary. Multi-word skills
-(e.g. "machine learning") are matched before single words to avoid
-partial overlaps. All matches are case-insensitive and deduplicated.
-"""
-
-# ─── Skill Dictionary ─────────────────────────────────────────────────────────
+# Skill Dictionary 
 # Organised by category for easy extension. Add new skills here.
 # IMPORTANT: Multi-word skills MUST be listed before their component words
 # so they are matched first (e.g., "machine learning" before "learning").
@@ -72,7 +63,7 @@ for category_skills in _SKILL_CATEGORIES.values():
 TECH_SKILLS.sort(key=lambda s: len(s.split()), reverse=True)
 
 
-# ─── Core Functions ───────────────────────────────────────────────────────────
+# Core Functions 
 
 def extract_skills(text: str) -> list:
     """

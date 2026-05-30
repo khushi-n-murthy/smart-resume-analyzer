@@ -1,4 +1,4 @@
-# test_preprocessor.py  (save in backend/, run: python test_preprocessor.py)
+# test_preprocessor.py 
 from core.nlp.preprocessor import clean_text, tokenize_and_lemmatize, preprocess_for_tfidf
 
 # Basic cleaning

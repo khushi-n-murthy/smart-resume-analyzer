@@ -1,19 +1,3 @@
-# backend/core/ai/roadmap_gen.py
-"""
-AI-powered career roadmap generator.
-
-Takes a parsed resume + job description and produces a prioritised,
-actionable learning roadmap that bridges the candidate's current skill
-set to the role's requirements.
-
-Two public functions:
-  generate_roadmap()      → structured dict  { steps, timeline, resources }
-  generate_roadmap_text() → plain-text list  (used in the main API response)
-
-The structured version is richer and intended for future UI expansion;
-the text version is what the current frontend and API contract expect.
-"""
-
 import logging
 import json
 import re
@@ -22,7 +6,7 @@ from core.ai.grok_client import call_gemini
 logger = logging.getLogger(__name__)
 
 
-# ─── Prompt Templates ─────────────────────────────────────────────────────────
+# Prompt Templates 
 
 _ROADMAP_TEXT_PROMPT = """
 You are a senior software engineering career coach with deep knowledge of
@@ -90,8 +74,7 @@ Include exactly 6 steps. Output only valid JSON.
 """.strip()
 
 
-# ─── Helpers ──────────────────────────────────────────────────────────────────
-
+# Helpers 
 def _format_skills(skills: list, limit: int = 15) -> str:
     if not skills:
         return "Not specified"
@@ -140,8 +123,7 @@ def _parse_roadmap_json(raw_text: str) -> dict:
         return {"steps": [], "total_timeline": "Unknown", "priority_skills": []}
 
 
-# ─── Public API ───────────────────────────────────────────────────────────────
-
+# Public API 
 def generate_roadmap_text(
     parsed_resume,
     job_description: str,

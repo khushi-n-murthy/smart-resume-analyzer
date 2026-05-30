@@ -1,11 +1,3 @@
-# backend/core/scoring/tfidf_scorer.py
-"""
-TF-IDF vectorization for resume vs. job description comparison.
-
-Uses scikit-learn's TfidfVectorizer with bigrams and English stopword removal.
-A fresh vectorizer is fitted on each pair to avoid vocabulary leakage across requests.
-"""
-
 import logging
 from sklearn.feature_extraction.text import TfidfVectorizer
 

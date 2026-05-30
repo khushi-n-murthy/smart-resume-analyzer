@@ -1,18 +1,10 @@
-# backend/core/scoring/cosine_similarity.py
-"""
-Cosine similarity computation between TF-IDF vectors.
-
-Cosine similarity measures the angle between two vectors in TF-IDF space.
-A score of 1.0 means identical documents; 0.0 means completely different.
-"""
-
 import logging
 try:
     import numpy as np
 except Exception:
     np = None
 
-# Try to import sklearn's cosine_similarity; fall back to a lightweight numpy implementation
+
 try:
     from sklearn.metrics.pairwise import cosine_similarity as sklearn_cosine  # type: ignore
 except Exception:

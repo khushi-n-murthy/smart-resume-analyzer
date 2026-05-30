@@ -1,4 +1,3 @@
-# backend/config.py
 import os
 from dotenv import load_dotenv
 
@@ -12,5 +11,5 @@ class Config:
     UPLOAD_FOLDER  = os.getenv('UPLOAD_FOLDER', 'uploads')
     MAX_FILE_SIZE_MB = int(os.getenv('MAX_FILE_SIZE_MB', 10))
     ALLOWED_EXTENSIONS = {'pdf', 'docx'}
-    CORS_ORIGIN    = os.getenv('CORS_ORIGIN', 'http://localhost:3000')
+    CORS_ORIGIN    = os.getenv('CORS_ORIGIN', '*')
     SECRET_KEY     = os.getenv('SECRET_KEY', 'dev-secret')

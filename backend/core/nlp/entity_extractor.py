@@ -1,18 +1,10 @@
-# backend/core/nlp/entity_extractor.py
-"""
-Structured entity extraction from raw resume text.
-
-Extracts: name, email, phone, skills, education, experience, work history.
-Uses spaCy NER for name detection and regex patterns for structured fields.
-"""
-
 import re
 import logging
 from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-# ─── Lazy-load spaCy to avoid import-time crash if model missing ──────────────
+# Lazy-load spaCy to avoid import-time crash if model missing
 _nlp = None
 
 def _get_nlp():
@@ -35,7 +27,7 @@ def _get_nlp():
     return _nlp
 
 
-# ─── Compiled Regex Patterns ─────────────────────────────────────────────────
+# Compiled Regex Patterns
 
 EMAIL_RE = re.compile(
     r'[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}',
@@ -85,7 +77,7 @@ SECTION_HEADERS = re.compile(
 )
 
 
-# ─── Helper Functions ─────────────────────────────────────────────────────────
+# Helper Functions 
 
 def _extract_name_spacy(text: str) -> Optional[str]:
     """Use spaCy NER to find the first PERSON entity in the document."""
@@ -178,7 +170,7 @@ def _extract_certifications(text: str) -> list:
     return list({m.strip().title() for m in matches})
 
 
-# ─── Main Entry Point ─────────────────────────────────────────────────────────
+# Main Entry Point 
 
 def extract_entities(raw_text: str):
     """
@@ -199,25 +191,25 @@ def extract_entities(raw_text: str):
     if not raw_text or not raw_text.strip():
         return ParsedResume(raw_text="")
 
-    # ── Email ──────────────────────────────────────────────────────────────
+    # Email 
     email_matches = EMAIL_RE.findall(raw_text)
     email = email_matches[0] if email_matches else None
 
-    # ── Phone ──────────────────────────────────────────────────────────────
+    # Phone
     phone_matches = PHONE_RE.findall(raw_text)
     phone = phone_matches[0].strip() if phone_matches else None
 
-    # ── Name ───────────────────────────────────────────────────────────────
+    # Name 
     name = _extract_name_spacy(raw_text) or _extract_name_regex(raw_text)
 
-    # ── Skills ─────────────────────────────────────────────────────────────
+    # Skills 
     skills = extract_skills(raw_text)
 
-    # ── Education ──────────────────────────────────────────────────────────
+    # Education 
     edu_matches = EDUCATION_RE.findall(raw_text)
     education = edu_matches[0].strip() if edu_matches else None
 
-    # ── Experience ─────────────────────────────────────────────────────────
+    # Experience 
     exp_match = EXPERIENCE_YEARS_RE.search(raw_text)
     if exp_match:
         years = exp_match.group(1)
@@ -225,10 +217,10 @@ def extract_entities(raw_text: str):
     else:
         experience = _estimate_experience_from_dates(raw_text) or "Not specified"
 
-    # ── Work History ───────────────────────────────────────────────────────
+    # Work History 
     work_history = _extract_work_history(raw_text)
 
-    # ── Certifications ─────────────────────────────────────────────────────
+    # Certifications 
     certifications = _extract_certifications(raw_text)
 
     return ParsedResume(

@@ -1,16 +1,3 @@
-# backend/core/ai/grok_client.py
-"""
-Grok client shim — replaces Gemini/Anthropic integration with a lightweight
-HTTP wrapper for Grok's completion endpoint.
-
-Design goals:
-  - Keep the public function name `call_gemini()` so existing callers
-    (cover_letter_gen, roadmap_gen, resume_optimizer, tests) do not need
-    changes.
-  - Use `GROK_API_KEY` (preferred) or fall back to `GEMINI_API_KEY`.
-  - Provide a thin REST wrapper with robust response parsing.
-"""
-
 import logging
 import os
 import json
@@ -24,9 +11,6 @@ from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
 
-# ─── Force Reload Environment Variables ───────────────────────────────────────
-# When running inside subdirectories (like /backend), load_dotenv() can miss the
-# root .env. Here we locate the root directory and force-load with overrides.
 
 def _force_load_env():
     """Locate and force-load the correct .env file, overriding active cached envs."""
@@ -49,11 +33,11 @@ _force_load_env()
 _DEFAULT_MODEL = os.getenv('GROK_MODEL') or 'openai/gpt-oss-20b'
 
 
-# ─── Safety Settings ──────────────────────────────────────────────────────────
+#  Safety Settings 
 _SAFETY_SETTINGS = []  # Not applicable for Grok REST shim
 
 
-# ─── Direct HTTP REST Fallback API Call ───────────────────────────────────────
+# Direct HTTP REST Fallback API Call 
 def _call_grok_via_rest(
     prompt: str,
     api_key: str,
@@ -172,7 +156,7 @@ def _call_grok_via_sni_override(payload: dict, headers: dict) -> str:
         conn.close()
 
 
-# ─── Core Call Function ───────────────────────────────────────────────────────
+# Core Call Function
 def call_gemini(
     prompt: str,
     max_tokens: int = 1024,
@@ -213,7 +197,7 @@ def call_gemini(
         return f"AI generation failed: {e}"
 
 
-# ─── Health Check ─────────────────────────────────────────────────────────────
+# Health Check 
 def check_gemini_health() -> dict:
     """
     Verify that the Grok API is reachable.
